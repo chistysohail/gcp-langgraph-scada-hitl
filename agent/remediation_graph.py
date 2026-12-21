@@ -353,8 +353,17 @@ def _normalize_operator_decision(
     if isinstance(resume_value, str):
         raw_decision = resume_value.strip().upper()
     elif isinstance(resume_value, dict):
-        operator_id = str(resume_value.get("operator_id") or operator_id)
-        operator_notes = str(resume_value.get("notes") or resume_value.get("reason") or "")
+        operator_id = str(
+            resume_value.get("operator_id")
+            or resume_value.get("operator")
+            or operator_id
+        )
+        operator_notes = str(
+            resume_value.get("notes")
+            or resume_value.get("comment")
+            or resume_value.get("reason")
+            or ""
+        )
         if "decision" in resume_value and resume_value["decision"] is not None:
             raw_decision = str(resume_value["decision"]).strip().upper()
         elif "approved" in resume_value:

@@ -1,15 +1,16 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/db/venv/bin/python
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/db/venv/bin/python3
 cachedir: .pytest_cache
 rootdir: /home/db/projects/gcp-langgraph-scada-hitl
 plugins: langsmith-0.16.9, anyio-4.16.0
-collecting ... collected 6 items
+collecting ... collected 7 items
 
-tests/test_remediation_graph.py::test_ingest_alarm_pump_and_compressor PASSED [ 16%]
-tests/test_remediation_graph.py::test_ingest_alarm_rejects_unknown_asset PASSED [ 33%]
-tests/test_remediation_graph.py::test_durable_approve_flow_persists_in_sqlite_and_executes PASSED [ 50%]
-tests/test_remediation_graph.py::test_durable_reject_flow_aborts_safely PASSED [ 66%]
-tests/test_remediation_graph.py::test_invalid_operator_decision_raises_value_error PASSED [ 83%]
+tests/test_remediation_graph.py::test_ingest_alarm_pump_and_compressor PASSED [ 14%]
+tests/test_remediation_graph.py::test_ingest_alarm_rejects_unknown_asset PASSED [ 28%]
+tests/test_remediation_graph.py::test_durable_approve_flow_persists_in_sqlite_and_executes PASSED [ 42%]
+tests/test_remediation_graph.py::test_durable_reject_flow_aborts_safely PASSED [ 57%]
+tests/test_remediation_graph.py::test_resume_accepts_operator_and_comment_aliases PASSED [ 71%]
+tests/test_remediation_graph.py::test_invalid_operator_decision_raises_value_error PASSED [ 85%]
 tests/test_remediation_graph.py::test_live_gemini_diagnose_interrupt_and_resume PASSED [100%]
 
-============================== 6 passed in 3.07s ===============================
+============================== 7 passed in 3.55s ===============================

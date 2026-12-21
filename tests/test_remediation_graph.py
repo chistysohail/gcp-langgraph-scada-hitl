@@ -166,6 +166,38 @@ def test_durable_reject_flow_aborts_safely(tmp_path: Path) -> None:
     ]
 
 
+def test_resume_accepts_operator_and_comment_aliases(tmp_path: Path) -> None:
+    db_path = tmp_path / "checkpoints.db"
+    thread_id = "incident-operator-comment-alias"
+
+    paused = start_remediation(
+        asset_id="PUMP-01",
+        thread_id=thread_id,
+        db_path=db_path,
+        planner_fn=_stub_planner,
+    )
+    assert paused["next_nodes"] == ["human_approval_gate"]
+
+    resumed = resume_remediation(
+        thread_id=thread_id,
+        decision={
+            "decision": "APPROVE",
+            "operator": "Chisty Sohail",
+            "comment": "LOTO verified; approved standby transfer to PUMP-02",
+        },
+        db_path=db_path,
+        planner_fn=_stub_planner,
+    )
+    final_state = resumed["state"]
+    assert final_state["operator_decision"] == "APPROVE"
+    assert final_state["operator_id"] == "Chisty Sohail"
+    assert (
+        final_state["operator_notes"]
+        == "LOTO verified; approved standby transfer to PUMP-02"
+    )
+    assert final_state["execution_status"] == "EXECUTED"
+
+
 def test_invalid_operator_decision_raises_value_error(tmp_path: Path) -> None:
     db_path = tmp_path / "checkpoints.db"
     thread_id = "incident-invalid-decision"

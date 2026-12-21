@@ -1,0 +1,272 @@
+
+================================================================================
+SCADA HITL DURABLE WORKFLOW E2E DEMO (ALM-1042 / PUMP-01)
+================================================================================
+Checkpoint DB : /home/db/projects/gcp-langgraph-scada-hitl/checkpoints.db
+Thread ID     : scada-alm-1042-pump-01-20261221T060544Z
+Target Asset  : PUMP-01 (Expected Alarm: ALM-1042)
+
+================================================================================
+PHASE 1: INGEST ALARM, DIAGNOSE WITH GEMINI, PAUSE AT HUMAN APPROVAL GATE
+================================================================================
+2026-12-21 06:05:44,567 INFO agent.remediation_graph: Ingested SCADA alarm ALM-1042 (VIB_HI) for PUMP-01 [standby=PUMP-02]
+2026-12-21 06:05:44,693 INFO google_genai.models: AFC is enabled with max remote calls: 10.
+2026-12-21 06:05:46,609 INFO httpx2: HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-21 06:05:46,625 INFO agent.remediation_graph: Generated remediation plan for PUMP-01 [risk=HIGH, steps=4, loto=6]
+Next Node(s)      : ['human_approval_gate']
+Execution Status  : PENDING_APPROVAL
+Interrupt Count   : 1
+
+--- Interrupt Payload (human_approval_gate) ---
+{
+  "action_required": "OPERATOR_APPROVAL",
+  "prompt": "Operator approval required before OT actuation on PUMP-01 (standby transfer to PUMP-02). Reply APPROVE or REJECT.",
+  "asset_id": "PUMP-01",
+  "standby_asset_id": "PUMP-02",
+  "alarm_id": "ALM-1042",
+  "risk_level": "HIGH",
+  "diagnosis": "Primary Cooling Water Pump #1 (PUMP-01) is experiencing severe mechanical failure indicated by drive-end bearing vibration of 9.4 mm/s exceeding ISO 10816 limits and an elevated temperature of 84.6 C, pointing to imminent bearing seizure.",
+  "remediation_plan": [
+    "Verify standby asset PUMP-02 readiness and confirm it is locked in AUTO-STANDBY mode.",
+    "Initiate controlled start of PUMP-02 and verify proper pressure and flow delivery to Cooling-Bay-A header.",
+    "Issue a soft stop command to PUMP-01 via the HMI/SCADA interface once PUMP-02 flow is fully established.",
+    "Execute electrical and mechanical isolation of PUMP-01 following approved LOTO procedures."
+  ],
+  "loto_checklist": [
+    "Notify control room operators and issue permit for electrical and mechanical isolation of PUMP-01.",
+    "Open and lock out electrical isolation breaker MCC-BAY-A-BKR-01 in the OFF position, applying a personal padlock and danger tag.",
+    "Close motor control center local disconnect and verify zero energy state at the terminal box using a calibrated multimeter.",
+    "Close suction isolation valve MOV-CW-101A and apply mechanical chain lock and tag.",
+    "Close discharge isolation valve MOV-CW-102A and apply mechanical chain lock and tag.",
+    "Open casing high-point vent valve to bleed off trapped pressure and verify zero pressure via local gauge before commencing mechanical work."
+  ],
+  "allowed_decisions": [
+    "APPROVE",
+    "REJECT"
+  ]
+}
+
+--- Paused Workflow State Snapshot ---
+{
+  "asset_id": "PUMP-01",
+  "alarm": {
+    "alarm_id": "ALM-1042",
+    "asset_id": "PUMP-01",
+    "severity": "HIGH",
+    "code": "VIB_HI",
+    "message": "High drive-end bearing vibration detected on PUMP-01",
+    "observed_value": 9.4,
+    "threshold_value": 7.1,
+    "unit": "mm/s",
+    "acknowledged": false,
+    "triggered_at_utc": "2026-12-21T06:05:44.567059+00:00"
+  },
+  "telemetry": {
+    "asset_id": "PUMP-01",
+    "name": "Primary Cooling Water Pump #1",
+    "asset_type": "CentrifugalPump",
+    "zone": "Cooling-Bay-A",
+    "protocol": "Modbus-TCP",
+    "status": "WARNING",
+    "temperature_c": 84.6,
+    "pressure_bar": 6.2,
+    "vibration_mms": 9.4,
+    "flow_rate_m3h": 215.0,
+    "plc_scan_time_ms": 14,
+    "fault_code": "E-BRG-04",
+    "isolation_breaker": "MCC-BAY-A-BKR-01",
+    "suction_valve": "MOV-CW-101A",
+    "discharge_valve": "MOV-CW-102A",
+    "diagnostics_notes": [
+      "Drive-end bearing temperature elevated above 80 C warning threshold",
+      "RMS vibration exceeds ISO 10816 Zone C limit (7.1 mm/s)",
+      "Standby pump PUMP-02 verified healthy in AUTO-STANDBY mode"
+    ]
+  },
+  "standby_asset_id": "PUMP-02",
+  "diagnosis": "Primary Cooling Water Pump #1 (PUMP-01) is experiencing severe mechanical failure indicated by drive-end bearing vibration of 9.4 mm/s exceeding ISO 10816 limits and an elevated temperature of 84.6 C, pointing to imminent bearing seizure.",
+  "risk_level": "HIGH",
+  "remediation_plan": [
+    "Verify standby asset PUMP-02 readiness and confirm it is locked in AUTO-STANDBY mode.",
+    "Initiate controlled start of PUMP-02 and verify proper pressure and flow delivery to Cooling-Bay-A header.",
+    "Issue a soft stop command to PUMP-01 via the HMI/SCADA interface once PUMP-02 flow is fully established.",
+    "Execute electrical and mechanical isolation of PUMP-01 following approved LOTO procedures."
+  ],
+  "loto_checklist": [
+    "Notify control room operators and issue permit for electrical and mechanical isolation of PUMP-01.",
+    "Open and lock out electrical isolation breaker MCC-BAY-A-BKR-01 in the OFF position, applying a personal padlock and danger tag.",
+    "Close motor control center local disconnect and verify zero energy state at the terminal box using a calibrated multimeter.",
+    "Close suction isolation valve MOV-CW-101A and apply mechanical chain lock and tag.",
+    "Close discharge isolation valve MOV-CW-102A and apply mechanical chain lock and tag.",
+    "Open casing high-point vent valve to bleed off trapped pressure and verify zero pressure via local gauge before commencing mechanical work."
+  ],
+  "execution_status": "PENDING_APPROVAL",
+  "audit_trail": [
+    {
+      "timestamp_utc": "2026-12-21T06:05:44.567236+00:00",
+      "node": "ingest_alarm",
+      "event": "ALARM_INGESTED",
+      "details": {
+        "asset_id": "PUMP-01",
+        "alarm_id": "ALM-1042",
+        "alarm_code": "VIB_HI",
+        "severity": "HIGH",
+        "observed_value": 9.4,
+        "threshold_value": 7.1,
+        "unit": "mm/s",
+        "standby_asset_id": "PUMP-02"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-21T06:05:46.625893+00:00",
+      "node": "diagnose_and_plan",
+      "event": "PLAN_GENERATED",
+      "details": {
+        "asset_id": "PUMP-01",
+        "model": "gemini-3.5-flash-lite",
+        "risk_level": "HIGH",
+        "remediation_step_count": 4,
+        "loto_item_count": 6
+      }
+    }
+  ]
+}
+
+================================================================================
+SIMULATED PROCESS RESTART: SQLITE CONNECTION #1 CLOSED
+================================================================================
+Connection #1 closed cleanly. Persisted checkpoints in checkpoints.db: 4
+
+================================================================================
+PHASE 2: REOPEN FRESH SQLITESAVER CONNECTION & RECOVER DURABLE STATE
+================================================================================
+Recovered checkpoint from fresh SqliteSaver connection:
+{
+  "thread_id": "scada-alm-1042-pump-01-20261221T060544Z",
+  "recovered_next_nodes": [
+    "human_approval_gate"
+  ],
+  "asset_id": "PUMP-01",
+  "alarm_id": "ALM-1042",
+  "risk_level": "HIGH",
+  "execution_status": "PENDING_APPROVAL",
+  "recovered_audit_entries": 2
+}
+
+================================================================================
+PHASE 3: RESUME WORKFLOW WITH OPERATOR APPROVAL COMMAND
+================================================================================
+Submitting Command(resume=...):
+{
+  "decision": "APPROVE",
+  "operator": "Chisty Sohail",
+  "comment": "LOTO verified; approved standby transfer to PUMP-02"
+}
+2026-12-21 06:05:46,654 INFO agent.remediation_graph: Operator Chisty Sohail submitted decision=APPROVE for PUMP-01
+2026-12-21 06:05:46,656 INFO agent.remediation_graph: Executed simulated OT safe-isolation on PUMP-01 and standby transfer to PUMP-02
+
+================================================================================
+PHASE 4: FINAL EXECUTION SUMMARY & APPEND-ONLY AUDIT TRAIL
+================================================================================
+{
+  "thread_id": "scada-alm-1042-pump-01-20261221T060544Z",
+  "next_nodes": [],
+  "execution_status": "EXECUTED",
+  "operator_decision": "APPROVE",
+  "operator_id": "Chisty Sohail",
+  "operator_notes": "LOTO verified; approved standby transfer to PUMP-02",
+  "append_only_prefix_verified": true,
+  "execution_actions": [
+    {
+      "step": 1,
+      "action": "VERIFY_STANDBY_INTERLOCKS",
+      "target": "PUMP-02",
+      "protocol": "Modbus-TCP",
+      "status": "SIMULATED_OK",
+      "detail": "Verified PUMP-02 permissive interlocks, lube pressure, and AUTO-STANDBY readiness."
+    },
+    {
+      "step": 2,
+      "action": "STANDBY_PUMP_TRANSFER",
+      "target": "PUMP-02",
+      "protocol": "Modbus-TCP",
+      "status": "SIMULATED_OK",
+      "detail": "Initiated bumpless load transfer from PUMP-01 to standby unit PUMP-02; header flow stabilized at 215.0 m3/h."
+    },
+    {
+      "step": 3,
+      "action": "OT_SAFE_ISOLATION",
+      "target": "PUMP-01",
+      "protocol": "Modbus-TCP",
+      "status": "SIMULATED_OK",
+      "detail": "Ramped down PUMP-01, opened breaker MCC-BAY-A-BKR-01, closed suction valve MOV-CW-101A and discharge valve MOV-CW-102A, verified zero-energy bleed."
+    },
+    {
+      "step": 4,
+      "action": "APPLY_LOTO_INHIBIT",
+      "target": "PUMP-01",
+      "protocol": "Modbus-TCP",
+      "status": "SIMULATED_OK",
+      "detail": "Applied PLC LOTO inhibit tag on PUMP-01 (6 LOTO checklist items logged) authorized by Chisty Sohail."
+    }
+  ]
+}
+
+--- FINAL APPEND-ONLY AUDIT TRAIL ---
+[
+  {
+    "timestamp_utc": "2026-12-21T06:05:44.567236+00:00",
+    "node": "ingest_alarm",
+    "event": "ALARM_INGESTED",
+    "details": {
+      "asset_id": "PUMP-01",
+      "alarm_id": "ALM-1042",
+      "alarm_code": "VIB_HI",
+      "severity": "HIGH",
+      "observed_value": 9.4,
+      "threshold_value": 7.1,
+      "unit": "mm/s",
+      "standby_asset_id": "PUMP-02"
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-21T06:05:46.625893+00:00",
+    "node": "diagnose_and_plan",
+    "event": "PLAN_GENERATED",
+    "details": {
+      "asset_id": "PUMP-01",
+      "model": "gemini-3.5-flash-lite",
+      "risk_level": "HIGH",
+      "remediation_step_count": 4,
+      "loto_item_count": 6
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-21T06:05:46.654829+00:00",
+    "node": "human_approval_gate",
+    "event": "OPERATOR_DECISION_RECORDED",
+    "details": {
+      "asset_id": "PUMP-01",
+      "decision": "APPROVE",
+      "operator_id": "Chisty Sohail",
+      "operator_notes": "LOTO verified; approved standby transfer to PUMP-02"
+    }
+  },
+  {
+    "timestamp_utc": "2026-12-21T06:05:46.656439+00:00",
+    "node": "execute_or_abort",
+    "event": "OT_REMEDIATION_EXECUTED",
+    "details": {
+      "asset_id": "PUMP-01",
+      "standby_asset_id": "PUMP-02",
+      "operator_id": "Chisty Sohail",
+      "actions_executed": [
+        "VERIFY_STANDBY_INTERLOCKS",
+        "STANDBY_PUMP_TRANSFER",
+        "OT_SAFE_ISOLATION",
+        "APPLY_LOTO_INHIBIT"
+      ],
+      "simulated": true
+    }
+  }
+]
