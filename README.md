@@ -14,16 +14,22 @@ When a critical industrial alarm fires (e.g., `ALM-1042` high drive-end bearing 
 
 ---
 
-## Everyday Analogy: Commercial Cockpit Dual-Key Captain Confirmation
+## Everyday Analogy: University Chemistry Lab Safety Sign-Off
 
-Think of this workflow like an **airliner's Flight Management Computer (FMC) paired with Dual-Key Captain Confirmation**:
+Think of this workflow like a **high-hazard University Chemistry Lab protocol where a researcher cannot run a procedure without a supervising professor's written safety sign-off**:
 
-1. **Sensor Alert (`ingest_alarm`)**: A vibration sensor on Engine #1 (`PUMP-01`) spikes above safe limits (`9.4 mm/s` vs `7.1 mm/s` ISO 10816 Zone C threshold) while temperature climbs to `84.6 °C`.
-2. **Co-Pilot / FMC Checklist Generation (`diagnose_and_plan`)**: The onboard computer analyzes telemetry and prints a structured emergency checklist: transfer load to the standby unit (`PUMP-02`), ramp down the failing unit, and verify 6 mandatory isolation/LOTO steps.
-3. **Hard Mechanical Safety Interlock (`human_approval_gate` + `interrupt()`)**: The computer is **physically barred** from throwing the fuel-cutoff switch or opening the breaker on its own. It writes the entire flight-deck state into the **Flight Data Recorder (`checkpoints.db`)** and waits indefinitely. Even if the flight deck computer reboots or a new shift captain relieves the console, the exact pending checklist and decision gate are restored verbatim from the black box.
-4. **Dual-Key Captain Authorization (`Command(resume=...)` -> `execute_or_abort`)**:
-   - **APPROVE**: The shift operator reviews the LOTO checklist and turns the approval key (`APPROVE` with operator ID and comment). Only then does the system execute the bumpless standby transfer, safe isolation, and PLC LOTO inhibit tag.
-   - **REJECT**: The operator vetoes actuation. Zero PLC/SCADA writes are issued, the asset remains under manual supervision, and the alarm escalates to the shift supervisor.
+1. **Lab Sensor Alert (`ingest_alarm`)**: A bench monitor flags dangerous vibration (`9.4 mm/s` vs. the `7.1 mm/s` ISO limit) and rising temperature (`84.6 °C`) on `PUMP-01` (`ALM-1042`).
+2. **Graduate Researcher (`diagnose_and_plan` | Gemini 3.5 Flash-Lite)**: The researcher analyzes the telemetry, diagnoses drive-end bearing degradation, and drafts a structured 4-step standby transfer to `PUMP-02` along with a 5-item OSHA Lockout/Tagout (LOTO) safety checklist.
+3. **Supervising Professor's Signature (`human_approval_gate` + `interrupt()`)**: The workflow hard-pauses execution and writes its exact state to SQLite (`checkpoints.db`). The system can never touch live breakers or valves without human sign-off—and because the safety binder is persisted on disk, the pending approval survives overnight restarts or shift handovers intact.
+4. **Verified Experiment (`Command(resume=...)` -> `execute_or_abort`)**:
+   - **APPROVE**: Once the professor signs off, the system executes the safe switchover to `PUMP-02`, isolates `PUMP-01`, and records every action in an immutable `audit_trail`.
+   - **REJECT**: The procedure aborts cleanly with zero PLC writes, leaves the equipment untouched under manual control, and logs the veto to the immutable `audit_trail`.
+
+### Why Agentic AI + Durable HITL Instead of Traditional if/else Scripts
+
+- **Multi-Signal Diagnosis Over Brittle Thresholds**: Static `if/else` rules can trip a single alarm limit, but real industrial incidents combine vibration, temperature, flow, and asset topology. Using Gemini with schema-validated structured outputs synthesizes noisy telemetry into a root-cause hypothesis, risk rating, and asset-specific LOTO checklist rather than maintaining hundreds of fragile hardcoded playbooks.
+- **Hard Execution Interlocks Instead of Blind Automation**: An LLM alone should never write directly to PLCs or switchgear, and a naive script running in memory loses its place if the process crashes while waiting for an operator. LangGraph `interrupt()` backed by SQLite (`checkpoints.db`) enforces a deterministic approval barrier that survives restarts, shift handovers, and network blips.
+- **Compliance & Auditability by Design**: Unlike ad-hoc automation scripts, every state transition—alarm ingestion, AI-generated plan, human operator identity/rationale, and executed (or aborted) OT action—is preserved in an append-only `audit_trail` suitable for OSHA LOTO and post-incident reviews.
 
 ---
 
