@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/db/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/db/projects/gcp-langgraph-scada-hitl
+plugins: langsmith-0.16.9, anyio-4.16.0
+collecting ... collected 6 items
+
+tests/test_remediation_graph.py::test_ingest_alarm_pump_and_compressor PASSED [ 16%]
+tests/test_remediation_graph.py::test_ingest_alarm_rejects_unknown_asset PASSED [ 33%]
+tests/test_remediation_graph.py::test_durable_approve_flow_persists_in_sqlite_and_executes PASSED [ 50%]
+tests/test_remediation_graph.py::test_durable_reject_flow_aborts_safely PASSED [ 66%]
+tests/test_remediation_graph.py::test_invalid_operator_decision_raises_value_error PASSED [ 83%]
+tests/test_remediation_graph.py::test_live_gemini_diagnose_interrupt_and_resume PASSED [100%]
+
+============================== 6 passed in 3.07s ===============================

@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# SQLite durable checkpoints & runtime databases
+*.db
+*.db-shm
+*.db-wal
+checkpoints.db*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
