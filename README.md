@@ -1,3 +1,5 @@
+<img width="1344" height="756" alt="gcp project 6" src="https://github.com/user-attachments/assets/54091910-7926-422c-bae8-d9b42d770954" />
+
 # GCP LangGraph SCADA HITL — Durable OT Remediation Workflow
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
